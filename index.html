@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Painel de Testes Cypress</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-6 font-sans">
+  <div class="max-w-5xl mx-auto bg-white p-6 rounded-lg shadow-lg">
+    <h1 class="text-2xl font-bold mb-4">Painel de Testes API - Chapter Squad</h1>
+
+    <div class="flex items-center gap-4 mb-4">
+      <select id="testFile" class="border p-2 rounded">
+        <option value="get_users.cy.js">GET /users</option>
+        <option value="post_login.cy.js">POST /login</option>
+        <option value="all">Todos os testes</option>
+      </select>
+      <button onclick="runTest()" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+        Rodar Teste
+      </button>
+    </div>
+
+    <div id="summary" class="mb-4 text-sm text-gray-700">Nenhum teste executado ainda.</div>
+
+    <table class="table-auto w-full border-collapse">
+      <thead>
+        <tr class="bg-gray-200 text-left">
+          <th class="p-2 border">Teste</th>
+          <th class="p-2 border">Status</th>
+          <th class="p-2 border">Tempo (s)</th>
+        </tr>
+      </thead>
+      <tbody id="resultsTable">
+        <tr>
+          <td colspan="3" class="p-4 text-center text-gray-500">Nenhum teste executado</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="mt-6">
+      <h2 class="text-lg font-semibold mb-2">Log Detalhado</h2>
+      <pre id="resultLog" class="bg-black text-green-400 p-4 rounded overflow-x-auto text-sm"></pre>
+    </div>
+  </div>
+
+  <script>
+    function runTest() {
+      const testFile = document.getElementById('testFile').value;
+      document.getElementById('summary').innerText = "Executando testes...";
+      document.getElementById('resultsTable').innerHTML = '';
+      document.getElementById('resultLog').innerText = '';
+
+      fetch('http://localhost:3001/run-test', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ testFile })
+      })
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById('resultLog').innerText = JSON.stringify(data, null, 2);
+
+        let passed = 0, failed = 0;
+        const rows = [];
+
+        if (data.tests && data.tests.length > 0) {
+          data.tests.forEach(test => {
+            const status = data.passes.find(p => p.title === test.title) ? '✅' : '❌';
+            if (status === '✅') passed++; else failed++;
+            rows.push(`
+              <tr>
+                <td class="p-2 border">${test.fullTitle}</td>
+                <td class="p-2 border">${status}</td>
+                <td class="p-2 border">${(test.duration / 1000).toFixed(2)}</td>
+              </tr>
+            `);
+          });
+        }
+
+        const total = passed + failed;
+        document.getElementById('summary').innerHTML = `
+          <span class="text-green-600 font-bold">${passed} Passou</span> /
+          <span class="text-red-600 font-bold">${failed} Falhou</span> /
+          ${total} Total
+        `;
+
+        document.getElementById('resultsTable').innerHTML = rows.join('') ||
+          '<tr><td colspan="3" class="p-4 text-center text-gray-500">Nenhum resultado</td></tr>';
+      })
+      .catch(err => {
+        document.getElementById('summary').innerHTML =
+          '<span class="text-red-600">Erro ao conectar ao servidor</span>';
+        console.error(err);
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "painel-cypress-api",
+  "version": "1.0.0",
+  "description": "Painel para executar testes de API do Cypress",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "npx cypress run",
+    "open": "npx cypress open"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "cypress": "^13.0.0"
+  }
+}
